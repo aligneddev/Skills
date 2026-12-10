@@ -1,17 +1,34 @@
 # AlignedDev Skills
 
-**Ship code your reviewer would actually approve, without babysitting the agent.**
+A Claude Code plugin marketplace from aligneddev.
 
-A Claude Code plugin marketplace. The first plugin, **explore-implement-review**, turns one "make this change" request into a three-agent pipeline: a scout that maps the code, a builder that works test-first, and a reviewer that holds the line on *your* coding standards. Nothing gets committed until the reviewer says `PASS`.
+| Plugin | What it does |
+|---|---|
+| [explore-implement-review](#explore-implement-review) | Three-agent pipeline: a scout maps the code, a builder works test-first, a reviewer holds the line on *your* coding standards. Nothing is committed until `PASS`. |
+| [env-badge](#env-badge) | Footer badge that shows the docker `sbx` sandbox name, or `windows`, next to the account badge. |
+
+## Add the marketplace
 
 ```text
 /plugin marketplace add aligneddev/Skills
+```
+
+Then install what you want:
+
+```text
 /plugin install explore-implement-review@aligneddev-skills
+/plugin install env-badge@aligneddev-skills
 ```
 
 ---
 
-## Why a pipeline?
+## explore-implement-review
+
+**Ship code your reviewer would actually approve, without babysitting the agent.**
+
+One "make this change" request becomes a three-agent pipeline: a scout that maps the code, a builder that works test-first, and a reviewer that holds the line on *your* coding standards. Nothing gets committed until the reviewer says `PASS`.
+
+### Why a pipeline?
 
 One agent that writes the code *and* knows the rules grades its own homework. It bends the rules to fit what it already wrote, and the context fills up with standards instead of your code.
 
@@ -37,12 +54,11 @@ Inspired by [Matt Pocock's video](https://youtu.be/LlgiOCmFG_w) on separating im
 
 ---
 
-## Install
+### Install
 
-In Claude Code:
+After [adding the marketplace](#add-the-marketplace), in Claude Code:
 
 ```text
-/plugin marketplace add aligneddev/Skills
 /plugin install explore-implement-review@aligneddev-skills
 /plugin install mattpocock-skills@claude-plugins-official
 ```
@@ -65,7 +81,7 @@ The pipeline uses `mattpocock-skills` for `tdd`, `code-review` and `retro`, so i
 }
 ```
 
-## Set up your repo (once)
+### Set up your repo (once)
 
 The whole trick is that **only the reviewer reads the standards**. The plugin's hook stops the implementer opening them, and the explorer and implementer run without any `CLAUDE.md` (`omitClaudeMd: true`). Files other tools auto-load still leak them, so:
 
@@ -75,7 +91,7 @@ The whole trick is that **only the reviewer reads the standards**. The plugin's 
 
 The skill's own Setup section has the full checklist, including Spec Kit.
 
-## Use it
+### Use it
 
 Just ask:
 
@@ -102,7 +118,7 @@ What happens next:
 🔁 retro     2 rounds: run /mattpocock-skills:retro to tune your standards
 ```
 
-## What's inside
+### What's inside
 
 ```text
 .claude-plugin/marketplace.json          the marketplace catalog
@@ -116,7 +132,7 @@ plugins/explore-implement-review/
 GLOSSARY.md                              the pipeline's vocabulary
 ```
 
-## FAQ
+### FAQ
 
 **Does it work without `mattpocock-skills`?** The agents still run, but the implementer loses its TDD loop and the reviewer its two-axis review. Install it.
 
@@ -131,6 +147,40 @@ GLOSSARY.md                              the pipeline's vocabulary
 **The reviewer couldn't run the tests.** It runs the build and test commands itself, and when it can't (for example, a `node_modules` installed on Windows used from a Linux sandbox) it says so with the error rather than fixing the environment. The run report says whether the tests were checked by the reviewer or only reported by the implementer.
 
 **Will it push or open a PR?** No. It commits to your current branch and stops.
+
+---
+
+## env-badge
+
+A footer badge so you can tell at a glance where a session runs. It adds a label next to the account badge:
+
+- **Windows host:** `windows`
+- **docker `sbx` sandbox:** `sbx: <hostname>`
+
+### Install
+
+After [adding the marketplace](#add-the-marketplace):
+
+```text
+/plugin install env-badge@aligneddev-skills
+```
+
+Restart Claude Code. It is a mod (a `session.start` hook plus a `ui.render` hook on the `SessionMode` component), so it needs a Claude Code version with mods.
+
+### Known limit
+
+The sandbox name is assumed to equal the container hostname. Check with `sbx exec <name> hostname` and pin the name to an env var if it differs. The assumption is noted in `plugins/env-badge/hooks/register.tsx`.
+
+### What's inside
+
+```text
+plugins/env-badge/
+  .claude-plugin/plugin.json
+  hooks/hooks.json         registers the module
+  hooks/register.tsx       the badge logic
+```
+
+---
 
 ## Contributing
 
