@@ -12,6 +12,12 @@
       "description": "A three-agent pipeline for code changes: a read-only explorer scouts, an implementer builds test-first without seeing your standards, and a reviewer who owns the standards gates the commit.",
       "source": "./plugins/explore-implement-review",
       "category": "development"
+    },
+    {
+      "name": "env-badge",
+      "description": "Footer badge showing the docker sbx sandbox name, or windows, next to the account badge.",
+      "source": "./plugins/env-badge",
+      "category": "productivity"
     }
   ]
 }
