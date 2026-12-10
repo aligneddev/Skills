@@ -1,0 +1,1 @@
+{ "name": "env-badge", "version": "0.1.0", "description": "Shows the docker sbx sandbox name, or Windows, in the footer next to the account badge" }
